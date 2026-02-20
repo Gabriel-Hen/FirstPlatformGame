@@ -1,0 +1,102 @@
+[gd_scene format=3 uid="uid://dluyp3f7emsnh"]
+
+[ext_resource type="Script" uid="uid://b6lcv0vhubx3x" path="res://scripts/Player.cs" id="1_3li8b"]
+[ext_resource type="Texture2D" uid="uid://0xuhyqmdheos" path="res://assets/kenney_pixel-platformer/Tiles/Characters/tile_0002.png" id="1_v6fml"]
+[ext_resource type="Texture2D" uid="uid://di0oc84bcrjc0" path="res://assets/kenney_pixel-platformer/Tiles/Characters/tile_0003.png" id="2_3li8b"]
+[ext_resource type="Texture2D" uid="uid://c6ydpfbidmukx" path="res://assets/kenney_pixel-platformer/Tilemap/tilemap-characters_packed.png" id="4_cw2d6"]
+[ext_resource type="Texture2D" uid="uid://bumf5o42d6eki" path="res://assets/kenney_pixel-platformer/Tilemap/tilemap-characters_packed_virado_direita.png" id="5_khinc"]
+[ext_resource type="Texture2D" uid="uid://daf3spyy5spp4" path="res://assets/kenney_pixel-platformer/Tilemap/tilemap-characters_packed_virado_baixo.png" id="6_bruh7"]
+[ext_resource type="Texture2D" uid="uid://bstl5tayafgis" path="res://assets/kenney_pixel-platformer/Tilemap/tilemap-characters_packed_virado_esquerda.png" id="7_6eyey"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ij6vw"]
+radius = 9.0
+height = 18.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d3wef"]
+atlas = ExtResource("4_cw2d6")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o4126"]
+atlas = ExtResource("5_khinc")
+region = Rect2(48, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lkdrv"]
+atlas = ExtResource("6_bruh7")
+region = Rect2(144, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p7iby"]
+atlas = ExtResource("7_6eyey")
+region = Rect2(0, 144, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_44cfe"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_v6fml")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_3li8b")
+}],
+"loop": true,
+"name": &"andando",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_v6fml")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_3li8b")
+}],
+"loop": true,
+"name": &"correndo",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d3wef")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o4126")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lkdrv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p7iby")
+}],
+"loop": true,
+"name": &"rolando_alta_velocidade",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d3wef")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o4126")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lkdrv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p7iby")
+}],
+"loop": true,
+"name": &"rolando_baixa_velocidade",
+"speed": 10.0
+}]
+
+[node name="Player" type="CharacterBody2D" unique_id=2006438901 node_paths=PackedStringArray("AnimatedSprite2D", "CollisionShape2D") groups=["player"]]
+script = ExtResource("1_3li8b")
+AnimatedSprite2D = NodePath("AnimatedSprite2D")
+CollisionShape2D = NodePath("CollisionShape2D")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1351724146]
+position = Vector2(7, -13)
+shape = SubResource("CapsuleShape2D_ij6vw")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1809103589]
+position = Vector2(1, -13)
+sprite_frames = SubResource("SpriteFrames_44cfe")
+animation = &"rolando_alta_velocidade"

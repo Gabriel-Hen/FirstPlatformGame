@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://b528jt1rrquc5"]
+
+[ext_resource type="Texture2D" uid="uid://c6ydpfbidmukx" path="res://assets/kenney_pixel-platformer/Tilemap/tilemap-characters_packed.png" id="1_7p1mj"]
+[ext_resource type="Script" uid="uid://b150cpw8m64yt" path="res://scripts/Enemy.cs" id="1_md0e3"]
+[ext_resource type="PackedScene" uid="uid://cn85sa4wpuoln" path="res://scenes/killzone.tscn" id="3_4ra3w"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_md0e3"]
+atlas = ExtResource("1_7p1mj")
+region = Rect2(144, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ra3w"]
+atlas = ExtResource("1_7p1mj")
+region = Rect2(168, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5uy6h"]
+atlas = ExtResource("1_7p1mj")
+region = Rect2(192, 48, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_c4w8v"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_md0e3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ra3w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5uy6h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ra3w")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_5uy6h"]
+radius = 4.0
+
+[node name="Enemy" type="Node2D" unique_id=1993652251 node_paths=PackedStringArray("AnimatedSprite2D", "CollisionShape2D", "Killzone")]
+script = ExtResource("1_md0e3")
+AnimatedSprite2D = NodePath("AnimatedSprite2D")
+CollisionShape2D = NodePath("killzone/CollisionShape2D")
+Killzone = NodePath("killzone")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=824094834]
+position = Vector2(2, 0)
+sprite_frames = SubResource("SpriteFrames_c4w8v")
+autoplay = "default"
+
+[node name="killzone" parent="." unique_id=103006025 instance=ExtResource("3_4ra3w")]
+position = Vector2(2, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="killzone" unique_id=1080157559]
+position = Vector2(1, 2)
+shape = SubResource("CircleShape2D_5uy6h")
