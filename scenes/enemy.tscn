@@ -37,7 +37,7 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_5uy6h"]
-radius = 4.0
+radius = 5.0
 
 [node name="Enemy" type="Node2D" unique_id=1993652251 node_paths=PackedStringArray("AnimatedSprite2D", "CollisionShape2D", "Killzone")]
 script = ExtResource("1_md0e3")
@@ -54,5 +54,5 @@ autoplay = "default"
 position = Vector2(2, 0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="killzone" unique_id=1080157559]
-position = Vector2(1, 2)
+position = Vector2(0, 2)
 shape = SubResource("CircleShape2D_5uy6h")

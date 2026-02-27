@@ -12,25 +12,31 @@ public partial class Player : CharacterBody2D
     public CollisionShape2D CollisionShape2D { get; set; }
 
     [Export]
-    public float Speed = 100.0f;
+    public float Velocidade = 100.0f;
 
     [Export]
-    public float JumpVelocity = -200.0f;
+    public float ForcaPulo = -200.0f;
 
     [Export]
-    public float Acceleration = 1500.0f;
+    public float Aceleracao = 1500.0f;
 
     [Export]
-    public float Friction = 1000.0f;
+    public float Friccao = 1000.0f;
 
     [Export]
-    public float CrouchScale = 0.5f; // 50% do tamanho original
+    public float EscalaAgachado = 0.5f; // 50% do tamanho original
 
     [Export]
-    public float CrouchSpeedMultiplier = 0.7f; // mais lento agachado
+    public float MultiplicadorVelocidadeAgachado = 0.7f; // mais lento agachado
 
     [Export]
     public float VelocidadeCorrendo = 200.0f;
+
+    [Export]
+    public float TempoDash = 0.2f;
+
+    [Export]
+    public float Vida = 400.0f;
 
     public bool estaAtacando = false;
     private byte totalPulo = 0;
@@ -42,6 +48,8 @@ public partial class Player : CharacterBody2D
     private ulong ultimaTeclaDireitaPressionada = 0;
     private ulong ultimaTeclaEsquerdaPressionada = 0;
     private float TempoIntervaloDuploClick = 300.0f;
+    private bool _estaNoDash = false;
+    private Vector2 _direcaoDash = Vector2.Zero;
 
     public override void _Ready()
     {
@@ -52,13 +60,17 @@ public partial class Player : CharacterBody2D
 
     public override void _PhysicsProcess(double delta)
     {
-        Vector2 velocity = Velocity;
+        Vector2 velocidade = Velocity;
 
-        SetInvencivel(false);
+        if (!estaAtacando && !_estaNoDash)
+        {
+            SetInvencivel(false);
+        }
+
         // Add the gravity.
         if (!IsOnFloor())
         {
-            velocity += GetGravity() * (float)delta;
+            velocidade += GetGravity() * (float)delta;
         }
 
         if (IsOnFloor())
@@ -70,7 +82,7 @@ public partial class Player : CharacterBody2D
         if (Input.IsActionJustPressed("pular") && totalPulo < 2)
         {
             totalPulo++;
-            velocity.Y = JumpVelocity;
+            velocidade.Y = ForcaPulo;
         }
 
         if (totalPulo == 2 && Input.IsActionPressed("agachar"))
@@ -83,9 +95,14 @@ public partial class Player : CharacterBody2D
             estaAtacando = false;
         }
 
+        if (Input.IsActionJustPressed("correr") && !_estaNoDash)
+        {
+            ComecarDash();
+        }
+
         // Get the input direction and handle the movement/deceleration.
         // As good practice, you should replace UI actions with custom gameplay actions.
-        Vector2 direction = Input.GetVector("mover_esquerda", "mover_direita", "ui_up", "ui_down");
+        Vector2 direcao = Input.GetVector("mover_esquerda", "mover_direita", "ui_up", "ui_down");
 
         bool querAbaixar = Input.IsActionPressed("agachar");
 
@@ -112,35 +129,75 @@ public partial class Player : CharacterBody2D
             VerificarDuploClick(ref ultimaTeclaDireitaPressionada, "mover_direita");
         }
 
-        float currentSpeed = correndo ? VelocidadeCorrendo : Speed;
+        if (_estaNoDash)
+        {
+            ExecutarDash(delta);
+            return;
+        }
+
+        float velocidadeAtual = correndo ? VelocidadeCorrendo : Velocidade;
         if (estaAbaixado)
         {
-            currentSpeed *= CrouchSpeedMultiplier;
+            velocidadeAtual *= MultiplicadorVelocidadeAgachado;
         }
 
-        Vector2 movimento = new Vector2(direction.X, 0);
+        Vector2 movimento = new Vector2(direcao.X, 0);
 
-        if (direction.X != 0)
+        if (direcao.X != 0)
         {
-            AnimatedSprite2D.FlipH = direction.X > 0;
+            AnimatedSprite2D.FlipH = direcao.X > 0;
         }
 
-        if (direction != Vector2.Zero)
+        if (direcao != Vector2.Zero)
         {
-            velocity.X = Mathf.MoveToward(
+            velocidade.X = Mathf.MoveToward(
                 Velocity.X,
-                movimento.X * currentSpeed,
-                Acceleration * (float)delta
+                movimento.X * velocidadeAtual,
+                Aceleracao * (float)delta
             );
         }
         else
         {
-            velocity.X = Mathf.MoveToward(Velocity.X, 0, Friction * (float)delta);
+            velocidade.X = Mathf.MoveToward(Velocity.X, 0, Friccao * (float)delta);
         }
 
         MostrarAnimacao();
 
-        Velocity = velocity;
+        Velocity = velocidade;
+        MoveAndSlide();
+    }
+
+    public void SofrerDano(float dano)
+    {
+        Vida -= dano;
+        if (Vida <= 0)
+        {
+            CollisionShape2D.SetDeferred("disabled", true);
+            GetTree().ReloadCurrentScene();
+        }
+    }
+
+    private void ComecarDash()
+    {
+        // 🔥 DIREÇÃO QUE ESTÁ VIRADO (baseado no sprite flip!)
+        _direcaoDash = !GetNode<AnimatedSprite2D>("AnimatedSprite2D").FlipH
+            ? Vector2.Left
+            : Vector2.Right;
+
+        _estaNoDash = true;
+        SetInvencivel(true); // sua invencibilidade
+        // Para em 1s
+        GetTree().CreateTimer(TempoDash).Timeout += () =>
+        {
+            GD.Print("dash acabou");
+            _estaNoDash = false;
+            SetInvencivel(false);
+        };
+    }
+
+    private void ExecutarDash(double delta)
+    {
+        Velocity = _direcaoDash * VelocidadeCorrendo;
         MoveAndSlide();
     }
 
@@ -152,9 +209,9 @@ public partial class Player : CharacterBody2D
             return;
         }
 
-        Vector2 direction = Input.GetVector("mover_esquerda", "mover_direita", "ui_up", "ui_down");
+        Vector2 direcao = Input.GetVector("mover_esquerda", "mover_direita", "ui_up", "ui_down");
 
-        if (direction.X != 0)
+        if (direcao.X != 0)
         {
             string animacao = correndo ? "correndo" : "andando";
             AnimatedSprite2D.Play(animacao);
@@ -173,9 +230,9 @@ public partial class Player : CharacterBody2D
         }
 
         estaAbaixado = true;
-        AnimatedSprite2D.Scale = escalaOriginal * CrouchScale;
+        AnimatedSprite2D.Scale = escalaOriginal * EscalaAgachado;
         var shape = CollisionShape2D.Shape as CapsuleShape2D;
-        shape.Height = tamanhoOriginal * CrouchScale;
+        shape.Height = tamanhoOriginal * EscalaAgachado;
     }
 
     private void Levantar()

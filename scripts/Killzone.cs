@@ -18,11 +18,20 @@ public partial class Killzone : Area2D
 
     public void OnPlayerEntered(Node2D body)
     {
-        if (body is Player player && player.CollisionShape2D.VisibilityLayer != 0)
+        var paiEnemy = GetParentOrNull<Enemy>();
+        var player = body as Player;
+        GD.Print(
+            $"collision player: {player.CollisionShape2D.VisibilityLayer} | pai enemy: {paiEnemy}"
+        );
+        if (player != null && player.CollisionShape2D.VisibilityLayer != 0 && paiEnemy == null)
         {
             Engine.TimeScale = 0.5f;
             player.CollisionShape2D.SetDeferred("disabled", true);
             Timer.Start();
+        }
+        else if (player != null && player.CollisionShape2D.VisibilityLayer != 0 && paiEnemy != null)
+        {
+            player.SofrerDano(100f);
         }
     }
 
